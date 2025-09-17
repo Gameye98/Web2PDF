@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:gravity="top|center"
+	android:layout_gravity="center|fill"
+	android:padding="10dp"
+	android:background="#FF2F2F2F"
+	android:orientation="vertical">
+
+	<TextView
+		android:layout_width="match_parent"
+		android:layout_height="150dp"
+		android:textAppearance="?android:attr/textAppearanceLarge"
+		android:gravity="center"
+		android:id="@+id/banner"
+		android:textStyle="bold"
+		android:typeface="monospace"
+		android:textSize="12sp"
+		android:background="#FF000000"
+		android:textColor="#FFFFFFFF"/>
+
+	<EditText
+		android:layout_width="match_parent"
+		android:ems="10"
+		android:layout_height="wrap_content"
+		android:typeface="monospace"
+		android:textStyle="bold"
+		android:singleLine="true"
+		android:backgroundTint="#FF000000"
+		android:textColor="#FF00FF00"
+		android:id="@+id/inputUrl"
+		android:hint="https://example.com/path..."
+		android:layout_marginTop="10dp"
+		android:gravity="center"
+		android:padding="10dp"
+		android:textColorHint="#FFB8B8B8"/>
+
+	<Button
+		android:layout_width="match_parent"
+		android:layout_height="60dp"
+		android:text="Open URL"
+		android:layout_marginTop="10dp"
+		android:textStyle="bold"
+		android:typeface="monospace"
+		android:backgroundTint="#FF000000"
+		android:textColor="#FFFFFFFF"
+		android:id="@+id/openBtn"/>
+
+	<ListView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:background="#FF2C2C2C"
+		android:id="@+id/lview"/>
+
+</LinearLayout>
+
