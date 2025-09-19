@@ -28,7 +28,7 @@ import android.content.Context;
 public class MainActivity extends Activity {
 	TextView banner;
 	EditText inputUrl;
-	Button openBtn;
+	Button openBtn,clearBtn;
 	ScrollView tscroll;
 	ListView lview;
 	ArrayAdapter<String> adapter;
@@ -146,6 +146,7 @@ public class MainActivity extends Activity {
         banner = findViewById(R.id.banner);
 		inputUrl = findViewById(R.id.inputUrl);
 		openBtn = findViewById(R.id.openBtn);
+		clearBtn = findViewById(R.id.clearBtn);
 		lview = findViewById(R.id.lview);
 		tf = Typeface.createFromAsset(getAssets(), "fonts/FSEX300.ttf");
 		banner.setTypeface(tf);
@@ -175,11 +176,26 @@ public class MainActivity extends Activity {
 			@Override
 			public void onClick(View view) {
 				String urlAddress = inputUrl.getText().toString();
-				adapter.add(urlAddress);
+				boolean isexists = false;
+				for(int x = 0;x < adapter.getCount();x++) {
+					if(adapter.getItem(x).contains(urlAddress)) {
+						isexists = true;
+						break;
+					}
+				}
+				if(!isexists) {
+					adapter.insert(urlAddress,0);
+				}
 				storeData();
 				Intent intent = new Intent(MainActivity.this, Web2PDF.class);
 				intent.putExtra("url", urlAddress);
 				startActivity(intent);
+			}
+		});
+		clearBtn.setOnClickListener(new View.OnClickListener() {
+			@Override
+			public void onClick(View view) {
+				inputUrl.setText("");
 			}
 		});
 		lview.setOnItemClickListener(new OnItemClickListener() {

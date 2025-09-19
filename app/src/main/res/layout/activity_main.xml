@@ -48,6 +48,16 @@
 		android:textColor="#FFFFFFFF"
 		android:id="@+id/openBtn"/>
 
+	<Button
+		android:layout_width="match_parent"
+		android:layout_height="60dp"
+		android:text="Clear URL"
+		android:textStyle="bold"
+		android:typeface="monospace"
+		android:backgroundTint="#FF000000"
+		android:textColor="#FFFFFFFF"
+		android:id="@+id/clearBtn"/>
+
 	<ListView
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"

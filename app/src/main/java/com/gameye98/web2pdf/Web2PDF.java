@@ -10,7 +10,6 @@ import android.print.*;
 import java.text.*;
 import java.util.*;
 import java.io.*;
-import android.print.PdfPrint;
 import android.net.Uri;
 import android.content.Intent;
 import androidx.annotation.RequiresApi;
@@ -24,6 +23,7 @@ public class Web2PDF extends Activity {
 	public ValueCallback<Uri[]> uploadMessage;
 	public static final int REQUEST_SELECT_FILE = 100;
 	private final static int FILECHOOSER_RESULTCODE = 1;
+	String url;
 	
 	public void toast(String text) {
 		Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show();
@@ -74,7 +74,7 @@ public class Web2PDF extends Activity {
 		dloadbtn = findViewById(R.id.wtpsave);
 		dsktpbtn = findViewById(R.id.wtpdesktop);
 		//dloadbtn.setOnClickListener(dloadbtnOnClick);
-		String url = getIntent().getStringExtra("url");
+		url = getIntent().getStringExtra("url");
 		webview = findViewById(R.id.webview);
 		webview.getSettings().setUserAgentString(getUserAgent());
 		webview.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
@@ -99,7 +99,6 @@ public class Web2PDF extends Activity {
 // onActivityResult attached before constructor
 				protected void openFileChooser(ValueCallback uploadMsg, String acceptType)
 				{
-					mUploadMessage = uploadMsg;
 					Intent i = new Intent(Intent.ACTION_GET_CONTENT);
 					i.addCategory(Intent.CATEGORY_OPENABLE);
 					i.setType("/*");
@@ -167,40 +166,54 @@ public class Web2PDF extends Activity {
 		dloadbtn.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View view) {
-				if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-					PrintManager printManager = (PrintManager)getSystemService(PRINT_SERVICE);
-					String datenow = new SimpleDateFormat("ddMMyyyy-hhmmss").format(new Date());
-					String filename = datenow+".pdf";
-					PrintDocumentAdapter adapter = webview.createPrintDocumentAdapter(filename);
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+					PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
+					String jobName = url;
+					if(jobName.contains("?")) {
+						jobName = jobName.split("\\?")[0];
+					}
+					while(jobName.endsWith("/")) {
+						jobName = jobName.substring(0,jobName.length()-1);
+					}
+					jobName = jobName.substring(jobName.lastIndexOf("/")+1);
+					if(jobName.contains(".")) {
+						jobName = jobName.split("\\.")[0];
+					}
+					if(jobName.isEmpty()) {
+						jobName = new SimpleDateFormat("ddMMyyyy-hhmmss").format(new Date());
+					} else {
+						String datetime = new SimpleDateFormat("ddMMyyyy-hhmmss").format(new Date());
+						jobName = jobName+"-"+datetime;
+					}
+					PrintDocumentAdapter adapter = webview.createPrintDocumentAdapter(jobName);
 					PrintAttributes printAttributes = new PrintAttributes.Builder()
 						.setMediaSize(PrintAttributes.MediaSize.ISO_A4)
 						.setResolution(new PrintAttributes.Resolution("pdf", "pdf", 600, 600))
 						.setMinMargins(PrintAttributes.Margins.NO_MARGINS)
 						.build();
-					new PdfPrint(printAttributes).print(
-						adapter,
-						new File("/sdcard/Download"),
-						filename,
-						new PdfPrint.CallbackPrint() {
-							@Override
-							public void onSuccess(String path) {
-								//textView.setVisibility(View.GONE);
-								//allowSave = true;
-								Toast.makeText(getApplicationContext(),
-											   String.format("Your file is saved in %s", path),
-											   Toast.LENGTH_LONG).show();
+					//printManager.print(jobName, adapter, printAttributes);
+					final String filename = jobName;
+					final PrintJob printJob = printManager.print(jobName, adapter, printAttributes);
+					// Observe the print job status
+					final Handler handler = new Handler(Looper.getMainLooper());
+					Runnable checkStatus = new Runnable() {
+						@Override
+						public void run() {
+							if (printJob.isCompleted()) {
+								Toast.makeText(getApplicationContext(), "File saved as "+filename+".pdf", Toast.LENGTH_SHORT).show();
+							} else if (printJob.isFailed()) {
+								Toast.makeText(getApplicationContext(), "Print failed", Toast.LENGTH_SHORT).show();
+							} else if (printJob.isCancelled()) {
+								Toast.makeText(getApplicationContext(), "Print cancelled", Toast.LENGTH_SHORT).show();
+							} else {
+								// Continue polling every 500ms
+								handler.postDelayed(this, 500);
 							}
+						}
+					};
 
-							@Override
-							public void onFailure(Exception ex) {
-								//textView.setVisibility(View.GONE);
-								//allowSave = true;
-								Toast.makeText(getApplicationContext(),
-											   String.format("Exception while saving the file and the exception is %s", ex.getMessage()),
-											   Toast.LENGTH_LONG).show();
-							}
-						});
-					// no notify if file is saved: printManager.print(filename, adapter, new PrintAttributes.Builder().build());
+					handler.post(checkStatus); // start polling
+					
 				} else {
 					Toast.makeText(getApplicationContext(), "Your device is not supported!", Toast.LENGTH_SHORT).show();
 				}
